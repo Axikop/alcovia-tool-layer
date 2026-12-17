@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+actions_log.jsonl
+.pytest_cache/
+.venv/
