@@ -4,7 +4,7 @@ STEP 1 of 6: DATA (runs once, when the server starts, and again on /reset)
 What happens in this file, in order:
   1. Define the shared pieces everyone else uses: the error type, the time
      helpers, and the in-memory database (`db`).
-  2. Read the nine JSON files from the data/ folder.
+  2. Read the eight JSON files from the data/ folder.
   3. Clean the messy parts as we load them, so no other file has to worry:
        - " aarav khanna"          -> "Aarav Khanna"
        - progress dates "17/12/2026" -> real dates (the rest are YYYY-MM-DD)
@@ -35,7 +35,7 @@ lock = threading.RLock()
 db = {}
 
 
-# ------------------------------------------------------------------ errors --
+# ------------------------------------------------------------------ errors 
 
 class ToolError(Exception):
     """Raised anywhere in the code; app.py turns it into {"ok": false, "error": ...}."""
@@ -50,7 +50,7 @@ def fail(code, message):
     raise ToolError(code, message)
 
 
-# ------------------------------------------------------------ time helpers --
+# ------------------------------------------------------------ time helpers 
 
 def parse_datetime(value):
     """Parse an ISO datetime that carries a timezone. Returns an aware datetime."""
@@ -66,6 +66,10 @@ def parse_datetime(value):
     if dt.tzinfo is None:
         fail("invalid_request",
              "The datetime must include a timezone offset, e.g. 2026-12-28T17:30:00+05:30.")
+    try:
+        dt.astimezone(IST)  # e.g. 9999-12-31T23:59:59-05:00 has no IST equivalent
+    except OverflowError:
+        fail("invalid_request", f"'{value}' is outside the supported date range.")
     return dt
 
 
@@ -85,7 +89,7 @@ def parse_log_date(text):
     return None
 
 
-# ---------------------------------------------------------- load and clean --
+# ---------------------------------------------------------- load and clean 
 
 def read_json(name):
     with open(os.path.join(DATA_DIR, name), encoding="utf-8") as f:
@@ -123,7 +127,7 @@ def load_data():
     for entry in read_json("progress_logs.json"):
         day = parse_log_date(entry["date"])
         if day is None:
-            continue  # can't place it in time, so don't pretend we can
+            continue  
         db["logs"].append({
             "log_id": entry["log_id"],
             "student_id": entry["student_id"].strip().upper(),  # one is "st003"
@@ -143,7 +147,7 @@ def reset_state():
         open(ACTION_LOG, "w", encoding="utf-8").close()
 
 
-# ------------------------------------------------------------- action log ---
+# ------------------------------------------------------------- action log 
 
 def record_action(kind, caller, student_id, details):
     """Called only after an action has succeeded: remember it in memory and in the file."""
