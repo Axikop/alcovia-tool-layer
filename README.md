@@ -2,7 +2,6 @@
 
 The tool layer for Alcovia's AI assistant: eight tools behind a small HTTP service. This README and its starting point :)
 
-
 ## Run it
 ```
 pip install -r requirements.txt && python app.py
