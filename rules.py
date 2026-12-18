@@ -86,6 +86,7 @@ SYNONYMS = {
     "hold": "pause", "paused": "pause", "absent": "miss", "skip": "miss",
     "programme": "program", "price": "fee", "cost": "fee",
     "emi": "payment", "privacy": "protected", "kids": "sibling", "siblings": "sibling",
+    "refundable": "refund", "class": "session", "classes": "session", "child": "student",
 }
 # A few phrases that only mean something together.
 PHRASES = {"money back": "refund", "new year": "break", "net banking": "payment",
